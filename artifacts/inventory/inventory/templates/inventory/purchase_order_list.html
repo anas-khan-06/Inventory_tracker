@@ -1,0 +1,53 @@
+{% extends "inventory/base.html" %}
+{% block title %}Purchase Orders — InvenTrack{% endblock %}
+{% block page_title %}Purchase Orders{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'purchase_order_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>New Order
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="data-card">
+  <div class="data-card-header">
+    <form class="d-flex gap-2" method="get">
+      <select name="status" class="form-select form-select-sm" style="width:160px;">
+        <option value="">All Status</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-outline-secondary btn-sm">Filter</button>
+      {% if status %}<a href="{% url 'purchase_order_list' %}" class="btn btn-outline-danger btn-sm">Clear</a>{% endif %}
+    </form>
+    <span class="text-muted" style="font-size:0.8rem;">{{ page_obj.paginator.count }} orders</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Order #</th><th>Supplier</th><th>Status</th><th>Order Date</th><th>Expected</th><th>Total</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for o in page_obj %}
+        <tr>
+          <td><a href="{% url 'purchase_order_detail' o.pk %}" class="fw-500 text-decoration-none">{{ o.order_number }}</a></td>
+          <td>{{ o.supplier.name }}</td>
+          <td><span class="badge badge-status-{{ o.status|lower }}">{{ o.get_status_display }}</span></td>
+          <td class="text-muted" style="font-size:0.82rem;">{{ o.order_date|date:"M d, Y" }}</td>
+          <td class="text-muted" style="font-size:0.82rem;">{{ o.expected_date|date:"M d, Y"|default:"-" }}</td>
+          <td>${{ o.total_amount }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'purchase_order_detail' o.pk %}" class="btn btn-outline-secondary btn-sm py-0 px-2"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'purchase_order_update' o.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'purchase_order_delete' o.pk %}" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="bi bi-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-5">No purchase orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

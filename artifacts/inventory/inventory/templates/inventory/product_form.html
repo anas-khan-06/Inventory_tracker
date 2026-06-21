@@ -1,0 +1,83 @@
+{% extends "inventory/base.html" %}
+{% block title %}{{ title }} — InvenTrack{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Products
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="data-card">
+      <div class="data-card-header">{{ title }}</div>
+      <div class="p-4">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-600" style="font-size:0.85rem;">Product Name *</label>
+              {{ form.name }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-600" style="font-size:0.85rem;">SKU *</label>
+              {{ form.sku }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600" style="font-size:0.85rem;">Category</label>
+              {{ form.category }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600" style="font-size:0.85rem;">Supplier</label>
+              {{ form.supplier }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600" style="font-size:0.85rem;">Description</label>
+              {{ form.description }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-600" style="font-size:0.85rem;">Selling Price ($) *</label>
+              {{ form.unit_price }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-600" style="font-size:0.85rem;">Cost Price ($)</label>
+              {{ form.cost_price }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-600" style="font-size:0.85rem;">Reorder Level</label>
+              {{ form.reorder_level }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600" style="font-size:0.85rem;">Product Image</label>
+              {{ form.image }}
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="form-check">
+                {{ form.is_active }}
+                <label class="form-check-label">Active Product</label>
+              </div>
+            </div>
+            {% if form.errors %}
+            <div class="col-12">
+              <div class="alert alert-danger py-2">
+                {% for field, errors in form.errors.items %}
+                  {% for error in errors %}<div><strong>{{ field }}:</strong> {{ error }}</div>{% endfor %}
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+            <div class="col-12 d-flex gap-2 pt-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i>Save Product
+              </button>
+              <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+kind = "api"
+previewPath = "/inventory"
+title = "Inventory Management (Django)"
+version = "1.0.0"
+
+[[services]]
+localPort = 8000
+name = "Inventory Management (Django)"
+paths = ["/inventory", "/"]
+
+[services.development]
+run = "bash artifacts/inventory/start.sh"

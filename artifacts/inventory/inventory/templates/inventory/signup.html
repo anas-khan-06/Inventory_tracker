@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — InvenTrack</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body { background: #0f172a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+    .signup-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .brand-icon {
+      width: 52px; height: 52px;
+      background: #2563eb;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; color: white;
+      margin-bottom: 1.25rem;
+    }
+    h1 { font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+    .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 2rem; }
+    label { font-size: 0.85rem; font-weight: 600; color: #374151; }
+    .btn-signup { background: #2563eb; border: none; padding: 0.65rem; font-weight: 600; font-size: 0.95rem; border-radius: 8px; }
+    .btn-signup:hover { background: #1d4ed8; }
+    .divider { display: flex; align-items: center; gap: 0.75rem; margin: 1.25rem 0; color: #94a3b8; font-size: 0.82rem; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; }
+    .error-text { font-size: 0.78rem; color: #dc2626; margin-top: 0.25rem; }
+  </style>
+</head>
+<body>
+  <div class="signup-card">
+    <div class="brand-icon"><i class="bi bi-box-seam-fill"></i></div>
+    <h1>Create Account</h1>
+    <p class="subtitle">Join InvenTrack — Inventory Management System</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Username *</label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            {% for error in form.username.errors %}<div class="error-text">{{ error }}</div>{% endfor %}
+          {% endif %}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Email</label>
+          {{ form.email }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Password *</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}
+            {% for error in form.password1.errors %}<div class="error-text">{{ error }}</div>{% endfor %}
+          {% endif %}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Confirm Password *</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}
+            {% for error in form.password2.errors %}<div class="error-text">{{ error }}</div>{% endfor %}
+          {% endif %}
+        </div>
+        {% if form.non_field_errors %}
+        <div class="col-12">
+          <div class="alert alert-danger py-2" style="font-size:0.85rem;">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        <div class="col-12 mt-2">
+          <button type="submit" class="btn btn-primary w-100 btn-signup">
+            <i class="bi bi-person-plus me-1"></i>Create Account
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="divider">or</div>
+    <a href="{% url 'login' %}" class="btn btn-outline-secondary w-100" style="font-size:0.9rem;">
+      <i class="bi bi-box-arrow-in-right me-1"></i>Already have an account? Sign In
+    </a>
+  </div>
+</body>
+</html>

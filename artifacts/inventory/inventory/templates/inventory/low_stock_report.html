@@ -1,0 +1,63 @@
+{% extends "inventory/base.html" %}
+{% block title %}Low Stock Report — InvenTrack{% endblock %}
+{% block page_title %}Low Stock Report{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'stock_movement_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-arrow-up-circle me-1"></i>Restock Items
+  </a>
+{% endblock %}
+
+{% block content %}
+{% if products %}
+<div class="alert alert-warning border-0 mb-4" style="background:#fef9c3; color:#854d0e;">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+  <strong>{{ products.count }} product(s)</strong> are at or below their reorder level.
+</div>
+{% else %}
+<div class="alert alert-success border-0 mb-4">
+  <i class="bi bi-check-circle-fill me-2"></i>
+  All products are above their reorder levels. Stock is healthy!
+</div>
+{% endif %}
+
+<div class="data-card">
+  <div class="data-card-header">
+    <span>Products Needing Restock</span>
+    <span class="text-muted" style="font-size:0.8rem;">{{ products.count }} items</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Product</th><th>SKU</th><th>Category</th><th>Supplier</th><th>Current Stock</th><th>Reorder Level</th><th>Shortage</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><a href="{% url 'product_detail' p.pk %}" class="text-decoration-none fw-500">{{ p.name }}</a></td>
+          <td><code style="font-size:0.8rem;">{{ p.sku }}</code></td>
+          <td>{{ p.category.name|default:"-" }}</td>
+          <td>{{ p.supplier.name|default:"-" }}</td>
+          <td>
+            {% if p.quantity == 0 %}
+              <span class="badge bg-danger">Out of Stock</span>
+            {% else %}
+              <span class="stock-low">{{ p.quantity }}</span>
+            {% endif %}
+          </td>
+          <td>{{ p.reorder_level }}</td>
+          <td class="text-danger fw-600">{{ p.reorder_level|add:"-"|add:p.quantity }}</td>
+          <td>
+            <a href="{% url 'stock_movement_create' %}?product={{ p.pk }}" class="btn btn-outline-success btn-sm py-0 px-2">
+              <i class="bi bi-arrow-up-circle me-1"></i>Restock
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-5">No low stock items.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

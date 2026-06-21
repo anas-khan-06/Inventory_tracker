@@ -1,0 +1,47 @@
+{% extends "inventory/base.html" %}
+{% block title %}Suppliers — InvenTrack{% endblock %}
+{% block page_title %}Suppliers{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'supplier_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Add Supplier
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="data-card">
+  <div class="data-card-header">
+    <form class="d-flex gap-2" method="get">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search suppliers…" style="width:240px;">
+      <button type="submit" class="btn btn-outline-secondary btn-sm">Search</button>
+      {% if q %}<a href="{% url 'supplier_list' %}" class="btn btn-outline-danger btn-sm">Clear</a>{% endif %}
+    </form>
+    <span class="text-muted" style="font-size:0.8rem;">{{ suppliers.count }} suppliers</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Products</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in suppliers %}
+        <tr>
+          <td><a href="{% url 'supplier_detail' s.pk %}" class="fw-500 text-decoration-none">{{ s.name }}</a></td>
+          <td class="text-muted" style="font-size:0.85rem;">{{ s.contact_person|default:"-" }}</td>
+          <td style="font-size:0.85rem;">{{ s.email|default:"-" }}</td>
+          <td style="font-size:0.85rem;">{{ s.phone|default:"-" }}</td>
+          <td><span class="badge bg-light text-dark border">{{ s.num_products }}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'supplier_detail' s.pk %}" class="btn btn-outline-secondary btn-sm py-0 px-2"><i class="bi bi-eye"></i></a>
+              <a href="{% url 'supplier_update' s.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2"><i class="bi bi-pencil"></i></a>
+              <a href="{% url 'supplier_delete' s.pk %}" class="btn btn-outline-danger btn-sm py-0 px-2"><i class="bi bi-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-5">No suppliers yet. <a href="{% url 'supplier_create' %}">Add one.</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

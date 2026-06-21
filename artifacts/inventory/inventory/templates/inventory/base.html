@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Inventory Manager{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --sidebar-width: 250px;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+      --sidebar-hover: #1e293b;
+      --sidebar-active: #2563eb;
+    }
+    body { background: #f1f5f9; font-family: 'Inter', system-ui, sans-serif; }
+    .sidebar {
+      width: var(--sidebar-width);
+      min-height: 100vh;
+      background: var(--sidebar-bg);
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-brand {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #1e293b;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .sidebar-brand .brand-icon {
+      width: 32px; height: 32px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .sidebar-nav { padding: 1rem 0; flex: 1; }
+    .nav-section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #475569;
+      padding: 0.75rem 1.5rem 0.25rem;
+      text-transform: uppercase;
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.55rem 1.5rem;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+      border-radius: 0;
+    }
+    .sidebar-link:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+    .sidebar-link.active { background: var(--sidebar-active); color: #fff; }
+    .sidebar-link i { font-size: 1rem; width: 18px; flex-shrink: 0; }
+    .main-content { margin-left: var(--sidebar-width); min-height: 100vh; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.75rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-title { font-weight: 600; font-size: 1.1rem; color: #0f172a; }
+    .content-area { padding: 1.75rem; }
+    .stat-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid #e2e8f0;
+      transition: box-shadow 0.2s;
+    }
+    .stat-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .stat-value { font-size: 1.7rem; font-weight: 700; color: #0f172a; line-height: 1.1; }
+    .stat-label { font-size: 0.8rem; color: #64748b; margin-top: 0.15rem; }
+    .data-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+    .data-card-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #0f172a;
+    }
+    .badge-in { background: #dcfce7; color: #15803d; }
+    .badge-out { background: #fee2e2; color: #dc2626; }
+    .badge-adj { background: #fef3c7; color: #b45309; }
+    .badge-return { background: #dbeafe; color: #1d4ed8; }
+    .stock-low { color: #dc2626; font-weight: 600; }
+    .stock-ok { color: #15803d; }
+    .table th { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; background: #f8fafc; }
+    .table td { vertical-align: middle; font-size: 0.875rem; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .badge-status-draft { background: #f1f5f9; color: #475569; }
+    .badge-status-ordered { background: #dbeafe; color: #1d4ed8; }
+    .badge-status-received { background: #dcfce7; color: #15803d; }
+    .badge-status-cancelled { background: #fee2e2; color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="bi bi-box-seam-fill text-white"></i></div>
+      InvenTrack
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2"></i> Dashboard
+      </a>
+
+      <div class="nav-section-label">Inventory</div>
+      <a href="{% url 'product_list' %}" class="sidebar-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> Products
+      </a>
+      <a href="{% url 'category_list' %}" class="sidebar-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="bi bi-tag"></i> Categories
+      </a>
+      <a href="{% url 'stock_movement_list' %}" class="sidebar-link {% if 'stock' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="bi bi-arrow-left-right"></i> Stock Movements
+      </a>
+
+      <div class="nav-section-label">Procurement</div>
+      <a href="{% url 'supplier_list' %}" class="sidebar-link {% if 'supplier' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="bi bi-truck"></i> Suppliers
+      </a>
+      <a href="{% url 'purchase_order_list' %}" class="sidebar-link {% if 'purchase_order' in request.resolver_match.url_name %}active{% endif %}">
+        <i class="bi bi-receipt"></i> Purchase Orders
+      </a>
+
+      <div class="nav-section-label">Reports</div>
+      <a href="{% url 'low_stock_report' %}" class="sidebar-link {% if request.resolver_match.url_name == 'low_stock_report' %}active{% endif %}">
+        <i class="bi bi-exclamation-triangle"></i> Low Stock
+      </a>
+      <a href="/inventory/admin/" class="sidebar-link">
+        <i class="bi bi-shield-lock"></i> Admin Panel
+      </a>
+    </nav>
+    <div style="padding: 1rem 1.5rem; border-top: 1px solid #1e293b;">
+      <div style="font-size: 0.75rem; color: #475569; margin-bottom: 0.5rem;">Logged in as</div>
+      <div style="color: #e2e8f0; font-size: 0.85rem; font-weight: 500;">{{ request.user.username }}</div>
+      <a href="{% url 'logout' %}" class="sidebar-link mt-2" style="padding: 0.4rem 0;">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+      <div class="d-flex align-items-center gap-2">
+        {% block topbar_actions %}{% endblock %}
+      </div>
+    </div>
+    <div class="content-area">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
